@@ -2453,6 +2453,7 @@ textarea.form-control {
     margin-bottom: 0.75rem;
     overflow: hidden;
     text-align: center;
+    cursor: pointer;
     transition: border-color 0.15s ease;
 }
 

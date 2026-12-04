@@ -68,4 +68,8 @@ $currentDate = $layoutContext['currentDate'];
 </footer>
 
 <!-- Core Application Client Scripts -->
-<script src="/assets/js/app.js"></script>
+<?php
+$appJsPath = dirname(__DIR__, 3) . '/assets/js/app.js';
+$appJsVer = file_exists($appJsPath) ? (string) filemtime($appJsPath) : '1';
+?>
+<script src="/assets/js/app.js?v=<?= htmlspecialchars($appJsVer, ENT_QUOTES, 'UTF-8') ?>"></script>

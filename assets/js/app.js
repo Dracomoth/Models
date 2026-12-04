@@ -106,4 +106,182 @@ document.addEventListener('DOMContentLoaded', () => {
             closeUserMenu();
         }
     });
+
+    // -------------------------------------------------------------------------
+    // 5. Generic AJAX Handler for Split CRUD Layouts (Grid + Form)
+    // -------------------------------------------------------------------------
+    const splitLayout = document.querySelector('.crud-split-layout');
+    if (splitLayout) {
+        let activeController = null;
+        let filterDebounce = null;
+
+        async function ajaxCrudRequest(url, opts = {}) {
+            const {
+                method = 'GET',
+                body = null,
+                swapForm = false,
+                swapGrid = false,
+            } = opts;
+
+            if (activeController) {
+                activeController.abort();
+            }
+            activeController = new AbortController();
+
+            const gridCard = document.querySelector('.grid-card');
+            const formCard = document.querySelector('.crud-form-card');
+            if (swapGrid && gridCard) gridCard.style.opacity = '0.65';
+            if (swapForm && formCard) formCard.style.opacity = '0.65';
+
+            try {
+                const fetchOpts = {
+                    method,
+                    credentials: 'same-origin',
+                    signal: activeController.signal,
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                };
+                if (body) {
+                    fetchOpts.body = body;
+                }
+
+                const response = await fetch(url, fetchOpts);
+                if (response.redirected && response.url.includes('/login')) {
+                    window.location.href = response.url;
+                    return;
+                }
+
+                const html = await response.text();
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+
+                // Update alerts above .crud-split-layout
+                const pageContent = document.querySelector('main.page-content');
+                const currentSplit = document.querySelector('.crud-split-layout');
+                if (pageContent && currentSplit) {
+                    pageContent.querySelectorAll(':scope > .alert').forEach(el => el.remove());
+                    const newAlerts = doc.querySelectorAll('main.page-content > .alert');
+                    newAlerts.forEach(alertEl => {
+                        pageContent.insertBefore(document.importNode(alertEl, true), currentSplit);
+                    });
+                }
+
+                if (swapGrid) {
+                    const curTableWrap = document.querySelector('.grid-card .table-responsive');
+                    const newTableWrap = doc.querySelector('.grid-card .table-responsive');
+                    if (curTableWrap && newTableWrap) {
+                        curTableWrap.replaceWith(document.importNode(newTableWrap, true));
+                    }
+
+                    const curPagBar = document.querySelector('.grid-card .crud-pagination-bar');
+                    const newPagBar = doc.querySelector('.grid-card .crud-pagination-bar');
+                    if (curPagBar && newPagBar) {
+                        curPagBar.replaceWith(document.importNode(newPagBar, true));
+                    }
+                }
+
+                if (swapForm) {
+                    const curForm = document.querySelector('.crud-form-card');
+                    const newForm = doc.querySelector('.crud-form-card');
+                    if (curForm && newForm) {
+                        curForm.replaceWith(document.importNode(newForm, true));
+                        if (typeof window.initCrudPageBindings === 'function') {
+                            window.initCrudPageBindings();
+                        }
+                    }
+                }
+
+                const targetUrl = response.url || url;
+                if (targetUrl && window.history && window.history.replaceState) {
+                    window.history.replaceState(null, '', targetUrl);
+                }
+            } catch (err) {
+                if (err.name !== 'AbortError') {
+                    console.error('AJAX CRUD error:', err);
+                }
+            } finally {
+                const g = document.querySelector('.grid-card');
+                const f = document.querySelector('.crud-form-card');
+                if (g) g.style.opacity = '';
+                if (f) f.style.opacity = '';
+            }
+        }
+
+        function buildGetUrl(form) {
+            const action = form.getAttribute('action') || window.location.pathname;
+            const params = new URLSearchParams();
+            const fd = new FormData(form);
+            for (const [k, v] of fd.entries()) {
+                const val = String(v).trim();
+                if (val === '' && (k === 'search' || k === 'image_number')) continue;
+                if ((k === 'base_model_id' || k === 'model_type_id' || k === 'style_id') && val === '0') continue;
+                if (k === 'favorite' && val === '') continue;
+                params.set(k, val);
+            }
+            const qs = params.toString();
+            return qs ? `${action}?${qs}` : action;
+        }
+
+        // Delegated clicks for sortable headers, rows, pagination buttons, and + New
+        splitLayout.addEventListener('click', (e) => {
+            const target = e.target.closest('[data-href]');
+            if (!target) return;
+            if (target.disabled) return;
+
+            e.preventDefault();
+            const url = target.getAttribute('data-href');
+            if (!url) return;
+
+            if (target.matches('tr.crud-row-clickable')) {
+                document.querySelectorAll('#models-tbody tr, .grid-card tbody tr').forEach(r => r.classList.remove('is-selected'));
+                target.classList.add('is-selected');
+                ajaxCrudRequest(url, { swapForm: true, swapGrid: false });
+            } else if (target.closest('.crud-form-card')) {
+                document.querySelectorAll('.grid-card tbody tr').forEach(r => r.classList.remove('is-selected'));
+                ajaxCrudRequest(url, { swapForm: true, swapGrid: false });
+            } else {
+                ajaxCrudRequest(url, { swapForm: false, swapGrid: true });
+            }
+        });
+
+        // Debounced filter input (never swaps toolbar so focus & cursor stay intact)
+        splitLayout.addEventListener('input', (e) => {
+            if (e.target && (e.target.id === 'grid-filter-name' || e.target.dataset.ajaxFilter === 'true')) {
+                const form = e.target.closest('form');
+                if (!form) return;
+                clearTimeout(filterDebounce);
+                filterDebounce = setTimeout(() => {
+                    ajaxCrudRequest(buildGetUrl(form), { swapForm: false, swapGrid: true });
+                }, 320);
+            }
+        });
+
+        // Auto-submit dropdowns in toolbar
+        splitLayout.addEventListener('change', (e) => {
+            const sel = e.target.closest('select[data-auto-submit="true"]');
+            if (!sel) return;
+            const form = sel.closest('form');
+            if (!form) return;
+            ajaxCrudRequest(buildGetUrl(form), { swapForm: false, swapGrid: true });
+        });
+
+        // Form submissions (GET filter/jump + POST create/update/delete)
+        splitLayout.addEventListener('submit', (e) => {
+            if (e.defaultPrevented) return;
+            const form = e.target.closest('form');
+            if (!form) return;
+
+            e.preventDefault();
+            const method = (form.getAttribute('method') || 'GET').toUpperCase();
+            if (method === 'GET') {
+                ajaxCrudRequest(buildGetUrl(form), { swapForm: false, swapGrid: true });
+            } else {
+                const action = form.getAttribute('action') || window.location.pathname;
+                ajaxCrudRequest(action, {
+                    method: 'POST',
+                    body: new FormData(form),
+                    swapForm: true,
+                    swapGrid: true,
+                });
+            }
+        });
+    }
 });

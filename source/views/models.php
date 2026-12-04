@@ -279,7 +279,7 @@ $cssVer         = file_exists($cssPath) ? (string) filemtime($cssPath) : '1';
                     </form>
 
                     <div class="crud-btn-row">
-                        <a href="<?= htmlspecialchars($buildGridUrl([]), ENT_QUOTES, 'UTF-8') ?>" class="btn crud-btn-new">+ New</a>
+                        <a href="<?= htmlspecialchars($buildGridUrl([]), ENT_QUOTES, 'UTF-8') ?>" data-href="<?= htmlspecialchars($buildGridUrl([]), ENT_QUOTES, 'UTF-8') ?>" class="btn crud-btn-new">+ New</a>
 
                         <?php if ($editModel): ?>
                             <form method="POST" action="/models" class="inline-form" style="width: 100%;"
@@ -322,7 +322,7 @@ $cssVer         = file_exists($cssPath) ? (string) filemtime($cssPath) : '1';
                                    aria-label="Filter models by name">
                         </div>
 
-                        <select name="base_model_id" class="crud-display-select" onchange="this.form.submit()" aria-label="Filter by base model">
+                        <select name="base_model_id" class="crud-display-select" data-auto-submit="true" aria-label="Filter by base model">
                             <option value="0">All Base Models</option>
                             <?php foreach ($baseModels as $bm): ?>
                                 <option value="<?= (int) $bm['id'] ?>" <?= $pgBaseModelId === (int) $bm['id'] ? 'selected' : '' ?>>
@@ -331,7 +331,7 @@ $cssVer         = file_exists($cssPath) ? (string) filemtime($cssPath) : '1';
                             <?php endforeach; ?>
                         </select>
 
-                        <select name="model_type_id" class="crud-display-select" onchange="this.form.submit()" aria-label="Filter by model type">
+                        <select name="model_type_id" class="crud-display-select" data-auto-submit="true" aria-label="Filter by model type">
                             <option value="0">All Types</option>
                             <?php foreach ($modelTypes as $mt): ?>
                                 <option value="<?= (int) $mt['id'] ?>" <?= $pgModelTypeId === (int) $mt['id'] ? 'selected' : '' ?>>
@@ -340,7 +340,7 @@ $cssVer         = file_exists($cssPath) ? (string) filemtime($cssPath) : '1';
                             <?php endforeach; ?>
                         </select>
 
-                        <select name="style_id" class="crud-display-select" onchange="this.form.submit()" aria-label="Filter by style">
+                        <select name="style_id" class="crud-display-select" data-auto-submit="true" aria-label="Filter by style">
                             <option value="0">All Styles</option>
                             <?php foreach ($styles as $st): ?>
                                 <option value="<?= (int) $st['id'] ?>" <?= $pgStyleId === (int) $st['id'] ? 'selected' : '' ?>>
@@ -349,7 +349,7 @@ $cssVer         = file_exists($cssPath) ? (string) filemtime($cssPath) : '1';
                             <?php endforeach; ?>
                         </select>
 
-                        <select name="favorite" class="crud-display-select" onchange="this.form.submit()" aria-label="Filter by favorite">
+                        <select name="favorite" class="crud-display-select" data-auto-submit="true" aria-label="Filter by favorite">
                             <option value="" <?= $pgFavorite === '' ? 'selected' : '' ?>>All Favorites</option>
                             <option value="1" <?= $pgFavorite === '1' ? 'selected' : '' ?>>Favorites Only</option>
                             <option value="0" <?= $pgFavorite === '0' ? 'selected' : '' ?>>Non-Favorites</option>
@@ -358,7 +358,7 @@ $cssVer         = file_exists($cssPath) ? (string) filemtime($cssPath) : '1';
 
                     <div class="crud-display-control">
                         <label for="grid-page-size">Display:</label>
-                        <select id="grid-page-size" name="per_page" class="crud-display-select" onchange="this.form.submit()">
+                        <select id="grid-page-size" name="per_page" class="crud-display-select" data-auto-submit="true">
                             <?php foreach ([10, 25, 50, 100] as $optSize): ?>
                                 <option value="<?= $optSize ?>" <?= $pgPerPage === $optSize ? 'selected' : '' ?>><?= $optSize ?> rows</option>
                             <?php endforeach; ?>
@@ -386,7 +386,7 @@ $cssVer         = file_exists($cssPath) ? (string) filemtime($cssPath) : '1';
                                     $isSorted = ($pgSort === $colKey);
                                 ?>
                                     <th class="crud-th-sortable <?= $isSorted ? 'is-sorted' : '' ?>"
-                                        onclick="window.location.href='<?= htmlspecialchars($sortUrl, ENT_QUOTES, 'UTF-8') ?>'">
+                                        data-href="<?= htmlspecialchars($sortUrl, ENT_QUOTES, 'UTF-8') ?>">
                                         <?= $colLabel ?>
                                         <span class="crud-sort-indicator"><?= $renderSortIndicator($colKey) ?></span>
                                     </th>
@@ -409,7 +409,7 @@ $cssVer         = file_exists($cssPath) ? (string) filemtime($cssPath) : '1';
                                     ?>
                                     <tr class="<?= !empty($canWrite) ? 'crud-row-clickable' : '' ?> <?= $isSelected ? 'is-selected' : '' ?>"
                                         <?php if (!empty($canWrite)): ?>
-                                            onclick="window.location.href='<?= htmlspecialchars($editUrl, ENT_QUOTES, 'UTF-8') ?>'"
+                                            data-href="<?= htmlspecialchars($editUrl, ENT_QUOTES, 'UTF-8') ?>"
                                             title="Click to edit <?= htmlspecialchars($m['name'], ENT_QUOTES, 'UTF-8') ?>"
                                         <?php endif; ?>>
                                         <td><span class="badge badge-primary">#<?= $rowId ?></span></td>
@@ -440,21 +440,21 @@ $cssVer         = file_exists($cssPath) ? (string) filemtime($cssPath) : '1';
                     <div class="crud-pagination-controls">
                         <button type="button" class="crud-page-btn"
                                 <?= $pgPage <= 1 ? 'disabled' : '' ?>
-                                onclick="window.location.href='<?= htmlspecialchars($buildGridUrl(['page' => 1]), ENT_QUOTES, 'UTF-8') ?>'">&laquo; First</button>
+                                data-href="<?= htmlspecialchars($buildGridUrl(['page' => 1]), ENT_QUOTES, 'UTF-8') ?>">&laquo; First</button>
 
                         <button type="button" class="crud-page-btn"
                                 <?= $pgPage <= 1 ? 'disabled' : '' ?>
-                                onclick="window.location.href='<?= htmlspecialchars($buildGridUrl(['page' => max(1, $pgPage - 1)]), ENT_QUOTES, 'UTF-8') ?>'">&lsaquo; Prev</button>
+                                data-href="<?= htmlspecialchars($buildGridUrl(['page' => max(1, $pgPage - 1)]), ENT_QUOTES, 'UTF-8') ?>">&lsaquo; Prev</button>
 
                         <span class="crud-page-status">Page <strong><?= $pgPage ?></strong> of <strong><?= $pgTotalPages ?></strong></span>
 
                         <button type="button" class="crud-page-btn"
                                 <?= $pgPage >= $pgTotalPages ? 'disabled' : '' ?>
-                                onclick="window.location.href='<?= htmlspecialchars($buildGridUrl(['page' => min($pgTotalPages, $pgPage + 1)]), ENT_QUOTES, 'UTF-8') ?>'">Next &rsaquo;</button>
+                                data-href="<?= htmlspecialchars($buildGridUrl(['page' => min($pgTotalPages, $pgPage + 1)]), ENT_QUOTES, 'UTF-8') ?>">Next &rsaquo;</button>
 
                         <button type="button" class="crud-page-btn"
                                 <?= $pgPage >= $pgTotalPages ? 'disabled' : '' ?>
-                                onclick="window.location.href='<?= htmlspecialchars($buildGridUrl(['page' => $pgTotalPages]), ENT_QUOTES, 'UTF-8') ?>'">Last &raquo;</button>
+                                data-href="<?= htmlspecialchars($buildGridUrl(['page' => $pgTotalPages]), ENT_QUOTES, 'UTF-8') ?>">Last &raquo;</button>
 
                         <span class="crud-nav-divider"></span>
 
@@ -491,21 +491,7 @@ $cssVer         = file_exists($cssPath) ? (string) filemtime($cssPath) : '1';
     <?php require __DIR__ . '/layout/footer.php'; ?>
 
     <script>
-    (function () {
-        // Filter debounce
-        const filterInput = document.getElementById('grid-filter-name');
-        const filterForm = document.getElementById('grid-filter-form');
-        let debounceTimer = null;
-
-        if (filterInput && filterForm) {
-            filterInput.addEventListener('input', function () {
-                clearTimeout(debounceTimer);
-                debounceTimer = setTimeout(function () {
-                    filterForm.submit();
-                }, 400);
-            });
-        }
-
+    window.initCrudPageBindings = function () {
         // Cascading Style dropdown filtered by Model Type
         const modelTypeSelect = document.getElementById('model_type_id');
         const styleSelect = document.getElementById('style_id');
@@ -549,11 +535,18 @@ $cssVer         = file_exists($cssPath) ? (string) filemtime($cssPath) : '1';
 
         // Reference image browse/remove/preview
         const fileInput = document.getElementById('image_file_input');
+        const dropzone = document.getElementById('model-image-dropzone');
         const btnBrowse = document.getElementById('btn-browse-image');
         const btnRemove = document.getElementById('btn-remove-image');
         const previewImg = document.getElementById('model-image-preview');
         const placeholder = document.getElementById('model-image-placeholder');
         const removeFlag = document.getElementById('remove_image_flag');
+
+        if (dropzone && fileInput) {
+            dropzone.addEventListener('click', function () {
+                fileInput.click();
+            });
+        }
 
         if (btnBrowse && fileInput) {
             btnBrowse.addEventListener('click', function () {
@@ -587,7 +580,8 @@ $cssVer         = file_exists($cssPath) ? (string) filemtime($cssPath) : '1';
                 btnRemove.disabled = true;
             });
         }
-    })();
+    };
+    window.initCrudPageBindings();
     </script>
 </body>
 </html>

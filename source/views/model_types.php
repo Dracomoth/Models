@@ -104,7 +104,7 @@ $renderSortIndicator = function (string $col) use ($pgSort, $pgDir): string {
                     </form>
 
                     <div class="crud-btn-row">
-                        <a href="<?= htmlspecialchars($buildGridUrl([]), ENT_QUOTES, 'UTF-8') ?>" class="btn crud-btn-new">+ New</a>
+                        <a href="<?= htmlspecialchars($buildGridUrl([]), ENT_QUOTES, 'UTF-8') ?>" data-href="<?= htmlspecialchars($buildGridUrl([]), ENT_QUOTES, 'UTF-8') ?>" class="btn crud-btn-new">+ New</a>
 
                         <?php if ($editModelType): ?>
                             <form method="POST" action="/model-types" class="inline-form" style="width: 100%;"
@@ -148,7 +148,7 @@ $renderSortIndicator = function (string $col) use ($pgSort, $pgDir): string {
 
                     <div class="crud-display-control">
                         <label for="grid-page-size">Display:</label>
-                        <select id="grid-page-size" name="per_page" class="crud-display-select" onchange="this.form.submit()">
+                        <select id="grid-page-size" name="per_page" class="crud-display-select" data-auto-submit="true">
                             <?php foreach ([10, 25, 50, 100] as $optSize): ?>
                                 <option value="<?= $optSize ?>" <?= $pgPerPage === $optSize ? 'selected' : '' ?>><?= $optSize ?> rows</option>
                             <?php endforeach; ?>
@@ -172,7 +172,7 @@ $renderSortIndicator = function (string $col) use ($pgSort, $pgDir): string {
                                     $isSorted = ($pgSort === $colKey);
                                 ?>
                                     <th class="crud-th-sortable <?= $isSorted ? 'is-sorted' : '' ?>"
-                                        onclick="window.location.href='<?= htmlspecialchars($sortUrl, ENT_QUOTES, 'UTF-8') ?>'">
+                                        data-href="<?= htmlspecialchars($sortUrl, ENT_QUOTES, 'UTF-8') ?>">
                                         <?= $colLabel ?>
                                         <span class="crud-sort-indicator"><?= $renderSortIndicator($colKey) ?></span>
                                     </th>
@@ -195,7 +195,7 @@ $renderSortIndicator = function (string $col) use ($pgSort, $pgDir): string {
                                     ?>
                                     <tr class="<?= !empty($canWrite) ? 'crud-row-clickable' : '' ?> <?= $isSelected ? 'is-selected' : '' ?>"
                                         <?php if (!empty($canWrite)): ?>
-                                            onclick="window.location.href='<?= htmlspecialchars($editUrl, ENT_QUOTES, 'UTF-8') ?>'"
+                                            data-href="<?= htmlspecialchars($editUrl, ENT_QUOTES, 'UTF-8') ?>"
                                             title="Click to edit <?= htmlspecialchars($type['name'], ENT_QUOTES, 'UTF-8') ?>"
                                         <?php endif; ?>>
                                         <td><span class="badge badge-primary">#<?= $rowId ?></span></td>
@@ -216,21 +216,21 @@ $renderSortIndicator = function (string $col) use ($pgSort, $pgDir): string {
                     <div class="crud-pagination-controls">
                         <button type="button" class="crud-page-btn"
                                 <?= $pgPage <= 1 ? 'disabled' : '' ?>
-                                onclick="window.location.href='<?= htmlspecialchars($buildGridUrl(['page' => 1]), ENT_QUOTES, 'UTF-8') ?>'">&laquo; First</button>
+                                data-href="<?= htmlspecialchars($buildGridUrl(['page' => 1]), ENT_QUOTES, 'UTF-8') ?>">&laquo; First</button>
 
                         <button type="button" class="crud-page-btn"
                                 <?= $pgPage <= 1 ? 'disabled' : '' ?>
-                                onclick="window.location.href='<?= htmlspecialchars($buildGridUrl(['page' => max(1, $pgPage - 1)]), ENT_QUOTES, 'UTF-8') ?>'">&lsaquo; Prev</button>
+                                data-href="<?= htmlspecialchars($buildGridUrl(['page' => max(1, $pgPage - 1)]), ENT_QUOTES, 'UTF-8') ?>">&lsaquo; Prev</button>
 
                         <span class="crud-page-status">Page <strong><?= $pgPage ?></strong> of <strong><?= $pgTotalPages ?></strong></span>
 
                         <button type="button" class="crud-page-btn"
                                 <?= $pgPage >= $pgTotalPages ? 'disabled' : '' ?>
-                                onclick="window.location.href='<?= htmlspecialchars($buildGridUrl(['page' => min($pgTotalPages, $pgPage + 1)]), ENT_QUOTES, 'UTF-8') ?>'">Next &rsaquo;</button>
+                                data-href="<?= htmlspecialchars($buildGridUrl(['page' => min($pgTotalPages, $pgPage + 1)]), ENT_QUOTES, 'UTF-8') ?>">Next &rsaquo;</button>
 
                         <button type="button" class="crud-page-btn"
                                 <?= $pgPage >= $pgTotalPages ? 'disabled' : '' ?>
-                                onclick="window.location.href='<?= htmlspecialchars($buildGridUrl(['page' => $pgTotalPages]), ENT_QUOTES, 'UTF-8') ?>'">Last &raquo;</button>
+                                data-href="<?= htmlspecialchars($buildGridUrl(['page' => $pgTotalPages]), ENT_QUOTES, 'UTF-8') ?>">Last &raquo;</button>
 
                         <span class="crud-nav-divider"></span>
 
@@ -253,22 +253,5 @@ $renderSortIndicator = function (string $col) use ($pgSort, $pgDir): string {
     </main>
 
     <?php require __DIR__ . '/layout/footer.php'; ?>
-
-    <script>
-    (function () {
-        const filterInput = document.getElementById('grid-filter-name');
-        const filterForm = document.getElementById('grid-filter-form');
-        let debounceTimer = null;
-
-        if (filterInput && filterForm) {
-            filterInput.addEventListener('input', function () {
-                clearTimeout(debounceTimer);
-                debounceTimer = setTimeout(function () {
-                    filterForm.submit();
-                }, 400);
-            });
-        }
-    })();
-    </script>
 </body>
 </html>
