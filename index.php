@@ -127,6 +127,11 @@ switch ($path) {
         BasePromptsController::handle();
         break;
 
+    case '/samples':
+        require_once __DIR__ . '/source/controllers/SamplesController.php';
+        SamplesController::handle();
+        break;
+
     case '/profile':
         require_once __DIR__ . '/source/controllers/ProfileController.php';
         ProfileController::handle();
@@ -143,6 +148,7 @@ switch ($path) {
         $canAccessModelTypes = $user ? PermissionService::canAccess($user, 'model-types') : false;
         $canAccessStyles = $user ? PermissionService::canAccess($user, 'styles') : false;
         $canAccessBasePrompts = $user ? PermissionService::canAccess($user, 'base-prompts') : false;
+        $canAccessSamples = $user ? PermissionService::canAccess($user, 'samples') : false;
         require __DIR__ . '/source/views/home.php';
         break;
 

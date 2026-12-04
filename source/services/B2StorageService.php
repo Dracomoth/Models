@@ -53,6 +53,7 @@ class B2StorageService {
             'bucket_name'          => (string) $b2['bucket_name'],
             'models_folder'        => trim((string) ($b2['models_folder'] ?? 'models'), '/'),
             'images_folder'        => trim((string) ($b2['images_folder'] ?? 'images'), '/'),
+            'samples_folder'       => trim((string) ($b2['samples_folder'] ?? 'samples'), '/'),
             's3_endpoint'          => $s3Endpoint,
             's3_host'              => (string) (parse_url($s3Endpoint, PHP_URL_HOST) ?? ''),
             'region'               => (string) ($b2['region'] ?? 'eu-central-003'),
@@ -80,6 +81,16 @@ class B2StorageService {
     public static function getSampleImageKey(string $imageGuid): string {
         $cfg = self::getConfig();
         $folder = $cfg['images_folder'];
+        $filename = ltrim($imageGuid, '/') . '.webp';
+        return $folder !== '' ? ($folder . '/' . $filename) : $filename;
+    }
+
+    /**
+     * Build the full B2 object key for a prompt sample image using the configured samples_folder.
+     */
+    public static function getPromptSampleKey(string $imageGuid): string {
+        $cfg = self::getConfig();
+        $folder = $cfg['samples_folder'];
         $filename = ltrim($imageGuid, '/') . '.webp';
         return $folder !== '' ? ($folder . '/' . $filename) : $filename;
     }
