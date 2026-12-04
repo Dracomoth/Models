@@ -97,6 +97,26 @@ switch ($path) {
         RolesController::handle();
         break;
 
+    case '/base-models':
+        require_once __DIR__ . '/source/controllers/BaseModelsController.php';
+        BaseModelsController::handle();
+        break;
+
+    case '/models':
+        require_once __DIR__ . '/source/controllers/ModelsController.php';
+        ModelsController::handle();
+        break;
+
+    case '/model-types':
+        require_once __DIR__ . '/source/controllers/ModelTypesController.php';
+        ModelTypesController::handle();
+        break;
+
+    case '/styles':
+        require_once __DIR__ . '/source/controllers/StylesController.php';
+        StylesController::handle();
+        break;
+
     case '/profile':
         require_once __DIR__ . '/source/controllers/ProfileController.php';
         ProfileController::handle();
@@ -107,6 +127,10 @@ switch ($path) {
         $user = $_SESSION['user'] ?? null;
         $canAccessUsers = $user ? PermissionService::canAccess($user, 'users') : false;
         $canAccessRoles = $user ? PermissionService::canAccess($user, 'roles') : false;
+        $canAccessBaseModels = $user ? PermissionService::canAccess($user, 'base-models') : false;
+        $canAccessModels = $user ? PermissionService::canAccess($user, 'models') : false;
+        $canAccessModelTypes = $user ? PermissionService::canAccess($user, 'model-types') : false;
+        $canAccessStyles = $user ? PermissionService::canAccess($user, 'styles') : false;
         require __DIR__ . '/source/views/home.php';
         break;
 

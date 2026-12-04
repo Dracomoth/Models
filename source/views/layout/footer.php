@@ -27,7 +27,7 @@ $currentDate = $layoutContext['currentDate'];
         <div class="footer-left">
             <span class="footer-brand">&copy; <?= date('Y') ?> <?= htmlspecialchars($appName, ENT_QUOTES, 'UTF-8') ?></span>
             <span class="footer-separator">&bull;</span>
-            <span class="footer-subtitle">Core Framework</span>
+            <span class="footer-subtitle">AI Image Generation Studio</span>
         </div>
 
         <!-- Footer Right: Relevant System Info -->

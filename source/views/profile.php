@@ -80,7 +80,7 @@ if (!empty($avatarPath)) {
                     <?php endif; ?>
 
                     <?php if (!empty($success)): ?>
-                        <div class="alert alert-success" style="background-color: #ecfdf5; border: 1px solid #a7f3d0; color: #047857;">
+                        <div class="alert alert-success">
                             <?= htmlspecialchars($success, ENT_QUOTES, 'UTF-8') ?>
                         </div>
                     <?php endif; ?>

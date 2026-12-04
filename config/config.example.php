@@ -56,6 +56,34 @@ return [
     ],
 
     // -------------------------------------------------------------------------
+    // Backblaze B2 & Cloudflare Proxy Configuration
+    // -------------------------------------------------------------------------
+    'blackblaze' => [
+        // Backblaze B2 Application Key ID (or S3 Access Key ID)
+        'key_id'               => 'your_b2_key_id_here',
+        // Backblaze B2 Application Key (or S3 Secret Access Key)
+        'application_key'      => 'your_b2_application_key_here',
+        // Target private bucket name
+        'bucket_name'          => 'ImageModelsFileServer',
+        // Folder inside the bucket where model images are stored
+        'models_folder'        => 'models',
+        // Bucket ID (optional: auto-discovered via API if key has bucket scope or list access)
+        'bucket_id'            => '',
+        // Server URL / API Endpoint (default: 'https://api.backblazeb2.com')
+        'server_url'           => 'https://api.backblazeb2.com',
+        // S3-compatible endpoint (e.g. 'https://s3.eu-central-003.backblazeb2.com')
+        's3_endpoint'          => 'https://s3.eu-central-003.backblazeb2.com',
+        // Region (e.g. 'eu-central-003')
+        'region'               => 'eu-central-003',
+        // Cloudflare Worker proxy URL for Bandwidth Alliance zero-egress downloads
+        'cloudflare_proxy_url' => 'https://your-worker.your-subdomain.workers.dev',
+        // Download routing mode: 'cloudflare' | 'backblaze' | 'cloudflare_fallback'
+        'download_mode'        => 'cloudflare_fallback',
+        // Validity duration for temporary download URLs in seconds (default: 3600 = 1 hour)
+        'download_expiry'      => 3600,
+    ],
+
+    // -------------------------------------------------------------------------
     // Application Settings
     // -------------------------------------------------------------------------
     'app' => [
