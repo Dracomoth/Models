@@ -115,6 +115,32 @@ class BasePromptRepository {
     }
 
     /**
+     * Retrieve all base prompts for a given base_model_id ordered by image_number ascending.
+     *
+     * @param int $baseModelId
+     * @return array
+     */
+    public static function getByBaseModelId(int $baseModelId): array {
+        $pdo = Database::getConnection();
+        if (!$pdo) {
+            return [];
+        }
+
+        try {
+            $sql = "SELECT `id`, `base_model_id`, `image_number`, `positive`, `negative`
+                    FROM `base_prompts`
+                    WHERE `base_model_id` = :base_model_id
+                    ORDER BY `image_number` ASC, `id` ASC";
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute(['base_model_id' => $baseModelId]);
+            return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        } catch (Throwable $e) {
+            error_log("Failed to fetch base prompts for base_model_id {$baseModelId}: " . $e->getMessage());
+            return [];
+        }
+    }
+
+    /**
      * Find a single base prompt by ID.
      */
     public static function findById(int $id): ?array {

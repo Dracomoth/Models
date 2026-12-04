@@ -107,6 +107,11 @@ switch ($path) {
         ModelsController::handle();
         break;
 
+    case '/images':
+        require_once __DIR__ . '/source/controllers/ImagesController.php';
+        ImagesController::handle();
+        break;
+
     case '/model-types':
         require_once __DIR__ . '/source/controllers/ModelTypesController.php';
         ModelTypesController::handle();
@@ -134,6 +139,7 @@ switch ($path) {
         $canAccessRoles = $user ? PermissionService::canAccess($user, 'roles') : false;
         $canAccessBaseModels = $user ? PermissionService::canAccess($user, 'base-models') : false;
         $canAccessModels = $user ? PermissionService::canAccess($user, 'models') : false;
+        $canAccessImages = $user ? PermissionService::canAccess($user, 'images') : false;
         $canAccessModelTypes = $user ? PermissionService::canAccess($user, 'model-types') : false;
         $canAccessStyles = $user ? PermissionService::canAccess($user, 'styles') : false;
         $canAccessBasePrompts = $user ? PermissionService::canAccess($user, 'base-prompts') : false;

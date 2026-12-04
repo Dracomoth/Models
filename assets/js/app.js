@@ -104,6 +104,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.key === 'Escape' || e.key === 'Esc') {
             closeSidebar();
             closeUserMenu();
+            document.querySelectorAll('.studio-modal-backdrop.is-open').forEach(m => {
+                m.classList.remove('is-open');
+                m.setAttribute('aria-hidden', 'true');
+            });
         }
     });
 
@@ -212,7 +216,7 @@ document.addEventListener('DOMContentLoaded', () => {
             for (const [k, v] of fd.entries()) {
                 const val = String(v).trim();
                 if (val === '' && (k === 'search' || k === 'image_number')) continue;
-                if ((k === 'base_model_id' || k === 'model_type_id' || k === 'style_id') && val === '0') continue;
+                if ((k === 'base_model_id' || k === 'model_type_id' || k === 'style_id' || k === 'model_id') && val === '0') continue;
                 if (k === 'favorite' && val === '') continue;
                 params.set(k, val);
             }

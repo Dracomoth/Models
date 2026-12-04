@@ -112,13 +112,47 @@ $cssVer         = file_exists($cssPath) ? (string) filemtime($cssPath) : '1';
                 <!-- Left Column: Model Form                                     -->
                 <!-- =========================================================== -->
                 <div class="card form-card crud-form-card" id="model-form-card">
-                    <div class="crud-form-header">
+                    <div class="crud-form-header" style="margin-bottom: 0.75rem;">
                         <h2 class="crud-form-title">
                             <?= $editModel ? 'EDIT MODEL' : 'NEW MODEL' ?>
                         </h2>
                         <span class="crud-id-pill">
                             <?= $editModel ? '#' . (int) $editModel['id'] : '(Auto ID)' ?>
                         </span>
+                    </div>
+
+                    <!-- Minimal Icon Toolbar (Create Images & Show Images) -->
+                    <div class="crud-icon-toolbar">
+                        <form method="POST" action="/models" class="inline-form"
+                              onsubmit="return <?= $editModel ? 'true' : 'false' ?>;">
+                            <input type="hidden" name="action" value="generate_images">
+                            <input type="hidden" name="id" value="<?= $editModel ? (int) $editModel['id'] : 0 ?>">
+                            <button type="submit"
+                                    class="crud-icon-btn"
+                                    id="btn-generate-images"
+                                    <?= !$editModel ? 'disabled' : '' ?>
+                                    title="<?= $editModel ? 'Create Images from Base Prompts' : 'Save model first to generate images' ?>"
+                                    aria-label="Create Images">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M12 3l1.9 4.7L18.6 9.6l-4.7 1.9L12 16.2l-1.9-4.7-4.7-1.9 4.7-1.9L12 3z"></path>
+                                    <line x1="19" y1="15" x2="19" y2="21"></line>
+                                    <line x1="16" y1="18" x2="22" y2="18"></line>
+                                </svg>
+                            </button>
+                        </form>
+
+                        <button type="button"
+                                class="crud-icon-btn"
+                                id="btn-show-images"
+                                <?= (!$editModel || empty($modelImages)) ? 'disabled' : '' ?>
+                                title="<?= (!$editModel || empty($modelImages)) ? 'No images available for this model' : 'Show Images (' . count($modelImages) . ')' ?>"
+                                aria-label="Show Images">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                <polyline points="21 15 16 10 5 21"></polyline>
+                            </svg>
+                        </button>
                     </div>
 
                     <form method="POST" action="/models" id="model-form" enctype="multipart/form-data">
@@ -292,6 +326,49 @@ $cssVer         = file_exists($cssPath) ? (string) filemtime($cssPath) : '1';
                             <button type="button" class="btn crud-btn-delete" disabled title="Select a record from the grid to delete">Delete</button>
                         <?php endif; ?>
                     </div>
+
+                    <?php if ($editModel && !empty($modelImages)): ?>
+                        <!-- Popup Modal: Model Images Grid -->
+                        <div class="studio-modal-backdrop" id="model-images-modal" aria-hidden="true">
+                            <div class="studio-modal" role="dialog" aria-modal="true" aria-labelledby="model-images-modal-title">
+                                <div class="studio-modal-header">
+                                    <h3 class="studio-modal-title" id="model-images-modal-title">
+                                        <?= htmlspecialchars($editModel['name'], ENT_QUOTES, 'UTF-8') ?> &mdash; Images (<?= count($modelImages) ?>)
+                                    </h3>
+                                    <button type="button" class="sidebar-close-btn" id="btn-close-images-modal" aria-label="Close">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <div class="studio-modal-body">
+                                    <div class="studio-images-grid">
+                                        <?php foreach ($modelImages as $mImg): ?>
+                                            <a href="/images?action=edit&id=<?= (int) $mImg['id'] ?>" class="studio-image-tile" title="Open Image #<?= (int) $mImg['image_number'] ?>">
+                                                <div class="studio-image-thumb-wrap">
+                                                    <?php if ($mImg['has_image'] && $mImg['primary_url'] !== ''): ?>
+                                                        <img src="<?= htmlspecialchars($mImg['primary_url'], ENT_QUOTES, 'UTF-8') ?>"
+                                                             data-fallback="<?= htmlspecialchars($mImg['fallback_url'], ENT_QUOTES, 'UTF-8') ?>"
+                                                             alt="Image #<?= (int) $mImg['image_number'] ?>"
+                                                             class="studio-image-thumb"
+                                                             loading="lazy"
+                                                             onerror="if(this.dataset.fallback && !this.dataset.fellback){this.dataset.fellback='1';this.src=this.dataset.fallback;return;} this.style.display='none';">
+                                                    <?php else: ?>
+                                                        <span class="studio-image-empty">No image uploaded</span>
+                                                    <?php endif; ?>
+                                                </div>
+                                                <div class="studio-image-caption">
+                                                    <span>#<?= (int) $mImg['image_number'] ?></span>
+                                                    <span>ID <?= (int) $mImg['id'] ?></span>
+                                                </div>
+                                            </a>
+                                        <?php endforeach; ?>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    <?php endif; ?>
                 </div>
             <?php endif; ?>
 
@@ -322,7 +399,7 @@ $cssVer         = file_exists($cssPath) ? (string) filemtime($cssPath) : '1';
                                    aria-label="Filter models by name">
                         </div>
 
-                        <select name="base_model_id" class="crud-display-select" data-auto-submit="true" aria-label="Filter by base model">
+                        <select id="filter-base-model" name="base_model_id" class="crud-display-select" data-auto-submit="true" aria-label="Filter by base model">
                             <option value="0">All Base Models</option>
                             <?php foreach ($baseModels as $bm): ?>
                                 <option value="<?= (int) $bm['id'] ?>" <?= $pgBaseModelId === (int) $bm['id'] ? 'selected' : '' ?>>
@@ -331,7 +408,7 @@ $cssVer         = file_exists($cssPath) ? (string) filemtime($cssPath) : '1';
                             <?php endforeach; ?>
                         </select>
 
-                        <select name="model_type_id" class="crud-display-select" data-auto-submit="true" aria-label="Filter by model type">
+                        <select id="filter-model-type" name="model_type_id" class="crud-display-select" data-auto-submit="true" aria-label="Filter by model type">
                             <option value="0">All Types</option>
                             <?php foreach ($modelTypes as $mt): ?>
                                 <option value="<?= (int) $mt['id'] ?>" <?= $pgModelTypeId === (int) $mt['id'] ? 'selected' : '' ?>>
@@ -340,20 +417,26 @@ $cssVer         = file_exists($cssPath) ? (string) filemtime($cssPath) : '1';
                             <?php endforeach; ?>
                         </select>
 
-                        <select name="style_id" class="crud-display-select" data-auto-submit="true" aria-label="Filter by style">
+                        <select id="filter-style" name="style_id" class="crud-display-select" data-auto-submit="true" aria-label="Filter by style">
                             <option value="0">All Styles</option>
                             <?php foreach ($styles as $st): ?>
-                                <option value="<?= (int) $st['id'] ?>" <?= $pgStyleId === (int) $st['id'] ? 'selected' : '' ?>>
+                                <option value="<?= (int) $st['id'] ?>"
+                                        data-model-type-id="<?= (int) $st['model_type_id'] ?>"
+                                        <?= $pgStyleId === (int) $st['id'] ? 'selected' : '' ?>>
                                     <?= htmlspecialchars($st['name'], ENT_QUOTES, 'UTF-8') ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
 
-                        <select name="favorite" class="crud-display-select" data-auto-submit="true" aria-label="Filter by favorite">
+                        <select id="filter-favorite" name="favorite" class="crud-display-select" data-auto-submit="true" aria-label="Filter by favorite">
                             <option value="" <?= $pgFavorite === '' ? 'selected' : '' ?>>All Favorites</option>
                             <option value="1" <?= $pgFavorite === '1' ? 'selected' : '' ?>>Favorites Only</option>
                             <option value="0" <?= $pgFavorite === '0' ? 'selected' : '' ?>>Non-Favorites</option>
                         </select>
+
+                        <button type="button" class="btn btn-outline btn-sm" id="btn-clear-grid-filters" title="Clear all filters">
+                            Clear Filters
+                        </button>
                     </div>
 
                     <div class="crud-display-control">
@@ -580,8 +663,83 @@ $cssVer         = file_exists($cssPath) ? (string) filemtime($cssPath) : '1';
                 btnRemove.disabled = true;
             });
         }
+
+        // Show Images modal (portal to document.body so card backdrop-filter doesn't trap position:fixed)
+        document.querySelectorAll('body > #model-images-modal').forEach(el => el.remove());
+        const btnShowImages = document.getElementById('btn-show-images');
+        const imagesModal = document.getElementById('model-images-modal');
+        const btnCloseImages = document.getElementById('btn-close-images-modal');
+
+        if (imagesModal && imagesModal.parentElement !== document.body) {
+            document.body.appendChild(imagesModal);
+        }
+
+        if (btnShowImages && imagesModal) {
+            btnShowImages.addEventListener('click', function () {
+                imagesModal.classList.add('is-open');
+                imagesModal.setAttribute('aria-hidden', 'false');
+            });
+
+            if (btnCloseImages) {
+                btnCloseImages.addEventListener('click', function () {
+                    imagesModal.classList.remove('is-open');
+                    imagesModal.setAttribute('aria-hidden', 'true');
+                });
+            }
+
+            imagesModal.addEventListener('click', function (e) {
+                if (e.target === imagesModal) {
+                    imagesModal.classList.remove('is-open');
+                    imagesModal.setAttribute('aria-hidden', 'true');
+                }
+            });
+        }
     };
     window.initCrudPageBindings();
+
+    // Cascading grid toolbar filters (Model Type -> Style) + Clear Filters
+    (function () {
+        const filterForm = document.getElementById('grid-filter-form');
+        const fSearch    = document.getElementById('grid-filter-name');
+        const fBase      = document.getElementById('filter-base-model');
+        const fType      = document.getElementById('filter-model-type');
+        const fStyle     = document.getElementById('filter-style');
+        const fFav       = document.getElementById('filter-favorite');
+        const btnClear   = document.getElementById('btn-clear-grid-filters');
+
+        const fStyleOpts = fStyle ? Array.from(fStyle.querySelectorAll('option[data-model-type-id]')) : [];
+
+        function syncGridStyleFilter() {
+            if (!fType || !fStyle) return;
+            const tVal = fType.value;
+            let styleValid = (fStyle.value === '0');
+            fStyleOpts.forEach(opt => {
+                const match = (tVal === '0' || opt.dataset.modelTypeId === tVal);
+                opt.hidden = !match;
+                opt.disabled = !match;
+                if (match && opt.value === fStyle.value) styleValid = true;
+            });
+            if (!styleValid) fStyle.value = '0';
+        }
+
+        if (fType) {
+            fType.addEventListener('change', syncGridStyleFilter);
+        }
+
+        if (btnClear && filterForm) {
+            btnClear.addEventListener('click', function () {
+                if (fSearch) fSearch.value = '';
+                if (fBase) fBase.value = '0';
+                if (fType) fType.value = '0';
+                if (fStyle) fStyle.value = '0';
+                if (fFav) fFav.value = '';
+                syncGridStyleFilter();
+                filterForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+            });
+        }
+
+        syncGridStyleFilter();
+    })();
     </script>
 </body>
 </html>

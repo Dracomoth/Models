@@ -173,6 +173,29 @@ class ModelRepository {
     }
 
     /**
+     * Retrieve all models with their foreign key IDs ordered by name ascending (for dropdowns).
+     *
+     * @return array
+     */
+    public static function getAll(): array {
+        $pdo = Database::getConnection();
+        if (!$pdo) {
+            return [];
+        }
+
+        try {
+            $sql = "SELECT `id`, `name`, `base_model_id`, `model_type_id`, `style_id`
+                    FROM `models`
+                    ORDER BY `name` ASC";
+            $stmt = $pdo->query($sql);
+            return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        } catch (Throwable $e) {
+            error_log("Failed to fetch all models: " . $e->getMessage());
+            return [];
+        }
+    }
+
+    /**
      * Find a single model by ID.
      */
     public static function findById(int $id): ?array {

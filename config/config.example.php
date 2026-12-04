@@ -67,6 +67,8 @@ return [
         'bucket_name'          => 'ImageModelsFileServer',
         // Folder inside the bucket where model images are stored
         'models_folder'        => 'models',
+        // Folder inside the bucket where generated sample images are stored
+        'images_folder'        => 'images',
         // Bucket ID (optional: auto-discovered via API if key has bucket scope or list access)
         'bucket_id'            => '',
         // Server URL / API Endpoint (default: 'https://api.backblazeb2.com')

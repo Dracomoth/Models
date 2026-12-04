@@ -9,6 +9,8 @@ require_once dirname(__DIR__) . '/repositories/ModelRepository.php';
 require_once dirname(__DIR__) . '/repositories/BaseModelRepository.php';
 require_once dirname(__DIR__) . '/repositories/ModelTypeRepository.php';
 require_once dirname(__DIR__) . '/repositories/StyleRepository.php';
+require_once dirname(__DIR__) . '/repositories/ImageRepository.php';
+require_once dirname(__DIR__) . '/repositories/BasePromptRepository.php';
 require_once dirname(__DIR__) . '/services/PermissionService.php';
 require_once dirname(__DIR__) . '/services/B2StorageService.php';
 
@@ -112,10 +114,40 @@ class ModelsController {
                         $_SESSION['flash_success'] = "Model '{$existing['name']}' deleted successfully.";
                         header('Location: /models', true, 302);
                         exit;
+
+                    case 'generate_images':
+                        $id = (int) ($_POST['id'] ?? 0);
+                        if ($id <= 0) {
+                            throw new Exception("Invalid model ID.");
+                        }
+
+                        $existing = ModelRepository::findById($id);
+                        if (!$existing) {
+                            throw new Exception("Model not found.");
+                        }
+
+                        if (ImageRepository::countByModelId($id) > 0) {
+                            throw new Exception("There are already images for this model.");
+                        }
+
+                        $basePrompts = BasePromptRepository::getByBaseModelId((int) $existing['base_model_id']);
+                        if (empty($basePrompts)) {
+                            throw new Exception("No base prompts found for this model's base model.");
+                        }
+
+                        $createdCount = ImageRepository::bulkCreateForModel(
+                            $existing,
+                            $basePrompts,
+                            [ModelRepository::class, 'generateGuid']
+                        );
+
+                        $_SESSION['flash_success'] = "Images have been created ({$createdCount} record(s) generated).";
+                        header('Location: /models?action=edit&id=' . $id, true, 302);
+                        exit;
                 }
             } catch (Exception $e) {
                 $error = $e->getMessage();
-                if ($action === 'update' && !empty($_POST['id'])) {
+                if (in_array($action, ['update', 'generate_images'], true) && !empty($_POST['id'])) {
                     $editModel = ModelRepository::findById((int) $_POST['id']);
                 }
             }
@@ -129,14 +161,37 @@ class ModelsController {
             }
         }
 
-        // Prepare presigned image URLs for the edit form if image_guid exists
+        // Prepare presigned image URLs and sample gallery for the edit form
         $editImageUrls = null;
-        if ($editModel && !empty($editModel['image_guid'])) {
-            try {
-                $objectKey = B2StorageService::getModelImageKey($editModel['image_guid']);
-                $editImageUrls = B2StorageService::getDownloadUrls($objectKey);
-            } catch (Throwable $e) {
-                error_log("Failed to generate B2 download URL: " . $e->getMessage());
+        $modelImages = [];
+        if ($editModel) {
+            if (!empty($editModel['image_guid'])) {
+                try {
+                    $objectKey = B2StorageService::getModelImageKey($editModel['image_guid']);
+                    $editImageUrls = B2StorageService::getDownloadUrls($objectKey);
+                } catch (Throwable $e) {
+                    error_log("Failed to generate B2 download URL: " . $e->getMessage());
+                }
+            }
+
+            $rawModelImages = ImageRepository::getByModelId((int) $editModel['id']);
+            foreach ($rawModelImages as $imgRow) {
+                $urls = null;
+                if (!empty($imgRow['has_image']) && !empty($imgRow['image_guid'])) {
+                    try {
+                        $sampleKey = B2StorageService::getSampleImageKey($imgRow['image_guid']);
+                        $urls = B2StorageService::getDownloadUrls($sampleKey);
+                    } catch (Throwable $e) {
+                        error_log("Failed to generate sample image URL: " . $e->getMessage());
+                    }
+                }
+                $modelImages[] = [
+                    'id'           => (int) $imgRow['id'],
+                    'image_number' => (int) $imgRow['image_number'],
+                    'has_image'    => !empty($imgRow['has_image']),
+                    'primary_url'  => $urls['primary'] ?? '',
+                    'fallback_url' => $urls['fallback'] ?? '',
+                ];
             }
         }
 
