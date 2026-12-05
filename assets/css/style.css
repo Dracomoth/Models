@@ -64,7 +64,9 @@
 }
 
 /* Base Reset & Typography */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
@@ -107,13 +109,16 @@ a {
     width: 8px;
     height: 8px;
 }
+
 ::-webkit-scrollbar-track {
     background: var(--color-bg);
 }
+
 ::-webkit-scrollbar-thumb {
     background: rgba(148, 163, 184, 0.22);
     border-radius: 9999px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
     background: rgba(139, 92, 246, 0.45);
 }
@@ -1071,9 +1076,11 @@ a.info-item:hover {
     0% {
         box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
     }
+
     70% {
         box-shadow: 0 0 0 6px rgba(52, 211, 153, 0);
     }
+
     100% {
         box-shadow: 0 0 0 0 rgba(52, 211, 153, 0);
     }
@@ -1647,6 +1654,7 @@ a.info-item:hover {
 }
 
 @media (max-width: 768px) {
+
     .header-sys-info,
     .btn-header-logout {
         display: none;
@@ -3530,3 +3538,77 @@ a.dash-kpi-card:hover {
     font-size: 0.74rem;
     color: var(--color-text-muted);
 }
+
+/* =============================================================================
+   Models Grid: Keep All Columns Visible & Wrap Long Names
+   ============================================================================= */
+#models-table {
+    table-layout: fixed;
+    width: 100%;
+}
+
+#models-table th,
+#models-table td {
+    padding: 0.72rem 0.55rem;
+}
+
+#models-table th {
+    white-space: normal;
+    line-height: 1.25;
+}
+
+#models-table th:nth-child(1) {
+    width: 72px;
+}
+
+#models-table th:nth-child(2) {
+    width: auto;
+}
+
+
+#models-table th:nth-child(3) {
+    width: 105px;
+}
+
+#models-table th:nth-child(4) {
+    width: 112px;
+}
+
+#models-table th:nth-child(5) {
+    width: 105px;
+}
+
+#models-table th:nth-child(6) {
+    width: 92px;
+}
+
+#models-table td:nth-child(1),
+#models-table td:nth-child(6) {
+    white-space: nowrap;
+}
+
+#models-table td:nth-child(2) {
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
+}
+
+
+    #models-table td:nth-child(3) .badge,
+    #models-table td:nth-child(4) .badge,
+    #models-table td:nth-child(5) .badge {
+        max-width: 100%;
+        white-space: normal;
+        word-break: break-word;
+        text-align: center;
+        line-height: 1.25;
+    }
+
+    .model-grid-fav-star {
+        margin-left: 0.35rem;
+        padding: 0.08rem 0.4rem;
+        font-size: 0.72rem;
+        line-height: 1.2;
+        vertical-align: middle;
+    }

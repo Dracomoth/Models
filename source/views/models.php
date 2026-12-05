@@ -467,7 +467,6 @@ $cssVer         = file_exists($cssPath) ? (string) filemtime($cssPath) : '1';
                                     'base_model_name' => 'BASE MODEL',
                                     'model_type_name' => 'MODEL TYPE',
                                     'style_name'      => 'STYLE',
-                                    'favorite'        => 'FAVORITE',
                                     'samples'         => 'SAMPLES',
                                 ];
                                 foreach ($columns as $colKey => $colLabel):
@@ -486,7 +485,7 @@ $cssVer         = file_exists($cssPath) ? (string) filemtime($cssPath) : '1';
                         <tbody id="models-tbody">
                             <?php if (empty($models)): ?>
                                 <tr>
-                                    <td colspan="7" class="text-center text-muted" style="padding: 2rem;">
+                                    <td colspan="6" class="text-center text-muted" style="padding: 2rem;">
                                         <?= ($pgSearch !== '' || $pgBaseModelId > 0 || $pgModelTypeId > 0 || $pgStyleId > 0 || $pgFavorite !== '') ? 'No models match your filters.' : 'No models registered yet.' ?>
                                     </td>
                                 </tr>
@@ -503,17 +502,15 @@ $cssVer         = file_exists($cssPath) ? (string) filemtime($cssPath) : '1';
                                             title="Click to edit <?= htmlspecialchars($m['name'], ENT_QUOTES, 'UTF-8') ?>"
                                         <?php endif; ?>>
                                         <td><span class="badge badge-primary">#<?= $rowId ?></span></td>
-                                        <td class="font-semibold"><?= htmlspecialchars($m['name'], ENT_QUOTES, 'UTF-8') ?></td>
+                                        <td class="font-semibold">
+                                            <?= htmlspecialchars($m['name'], ENT_QUOTES, 'UTF-8') ?>
+                                            <?php if (!empty($m['favorite'])): ?>
+                                                <span class="badge badge-fav model-grid-fav-star" title="Favorite">&#9733;</span>
+                                            <?php endif; ?>
+                                        </td>
                                         <td><span class="badge"><?= htmlspecialchars($m['base_model_name'], ENT_QUOTES, 'UTF-8') ?></span></td>
                                         <td><span class="badge"><?= htmlspecialchars($m['model_type_name'], ENT_QUOTES, 'UTF-8') ?></span></td>
                                         <td><span class="badge"><?= htmlspecialchars($m['style_name'], ENT_QUOTES, 'UTF-8') ?></span></td>
-                                        <td>
-                                            <?php if (!empty($m['favorite'])): ?>
-                                                <span class="badge badge-fav">&#9733; Favorite</span>
-                                            <?php else: ?>
-                                                <span class="badge badge-not-fav">No</span>
-                                            <?php endif; ?>
-                                        </td>
                                         <td>
                                             <?php
                                             $genCount = (int) ($m['generated_images_count'] ?? 0);
