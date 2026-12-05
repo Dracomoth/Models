@@ -245,12 +245,18 @@ $cssVer         = file_exists($cssPath) ? (string) filemtime($cssPath) : '1';
                             <div class="model-scores-title">Quality Scores (0 &ndash; 10)</div>
                             <div class="model-scores-grid">
                                 <?php foreach ($scoreFieldLabels as $fieldKey => $fieldLabel): ?>
-                                    <div class="model-score-item">
+                                    <?php
+                                    $rawScore = $editModel[$fieldKey] ?? ($_POST[$fieldKey] ?? '');
+                                    $displayScore = ($rawScore !== '' && $rawScore !== null) ? (string) (int) round((float) $rawScore) : '';
+                                    $isEmptyScore = ($displayScore === '' || (int) $displayScore === 0);
+                                    ?>
+                                    <div class="model-score-item<?= $isEmptyScore ? ' is-empty-score' : '' ?>">
                                         <label for="<?= $fieldKey ?>"><?= htmlspecialchars($fieldLabel, ENT_QUOTES, 'UTF-8') ?></label>
-                                        <input type="number" step="0.1" min="0" max="10"
+                                        <input type="number" step="1" min="0" max="10"
+                                               inputmode="numeric" pattern="[0-9]*"
                                                class="form-control model-score-input"
                                                id="<?= $fieldKey ?>" name="<?= $fieldKey ?>"
-                                               value="<?= htmlspecialchars((string) ($editModel[$fieldKey] ?? ($_POST[$fieldKey] ?? '')), ENT_QUOTES, 'UTF-8') ?>"
+                                               value="<?= htmlspecialchars($displayScore, ENT_QUOTES, 'UTF-8') ?>"
                                                placeholder="-">
                                     </div>
                                 <?php endforeach; ?>
@@ -462,6 +468,7 @@ $cssVer         = file_exists($cssPath) ? (string) filemtime($cssPath) : '1';
                                     'model_type_name' => 'MODEL TYPE',
                                     'style_name'      => 'STYLE',
                                     'favorite'        => 'FAVORITE',
+                                    'samples'         => 'SAMPLES',
                                 ];
                                 foreach ($columns as $colKey => $colLabel):
                                     $nextDir = ($pgSort === $colKey && $pgDir === 'asc') ? 'desc' : 'asc';
@@ -479,7 +486,7 @@ $cssVer         = file_exists($cssPath) ? (string) filemtime($cssPath) : '1';
                         <tbody id="models-tbody">
                             <?php if (empty($models)): ?>
                                 <tr>
-                                    <td colspan="6" class="text-center text-muted" style="padding: 2rem;">
+                                    <td colspan="7" class="text-center text-muted" style="padding: 2rem;">
                                         <?= ($pgSearch !== '' || $pgBaseModelId > 0 || $pgModelTypeId > 0 || $pgStyleId > 0 || $pgFavorite !== '') ? 'No models match your filters.' : 'No models registered yet.' ?>
                                     </td>
                                 </tr>
@@ -505,6 +512,19 @@ $cssVer         = file_exists($cssPath) ? (string) filemtime($cssPath) : '1';
                                                 <span class="badge badge-fav">&#9733; Favorite</span>
                                             <?php else: ?>
                                                 <span class="badge badge-not-fav">No</span>
+                                            <?php endif; ?>
+                                        </td>
+                                        <td>
+                                            <?php
+                                            $genCount = (int) ($m['generated_images_count'] ?? 0);
+                                            $totCount = (int) ($m['total_images_count'] ?? 0);
+                                            ?>
+                                            <?php if ($genCount > 0): ?>
+                                                <span class="badge badge-complete" title="<?= $genCount ?> generated image(s) (<?= $totCount ?> total record(s) in images)">&#10003; <?= $genCount ?></span>
+                                            <?php elseif ($totCount > 0): ?>
+                                                <span class="badge badge-incomplete-amber" title="<?= $totCount ?> record(s) in images, none generated yet">&#9679; 0 / <?= $totCount ?></span>
+                                            <?php else: ?>
+                                                <span class="badge badge-not-fav" title="No records in images table">None</span>
                                             <?php endif; ?>
                                         </td>
                                     </tr>
@@ -694,6 +714,49 @@ $cssVer         = file_exists($cssPath) ? (string) filemtime($cssPath) : '1';
                 }
             });
         }
+
+        // Integer-only mask (0-10) & empty/zero red highlight for Quality Scores
+        const scoreInputs = document.querySelectorAll('.model-score-input');
+        scoreInputs.forEach(function (input) {
+            function syncScoreState() {
+                const raw = input.value.trim();
+                const container = input.closest('.model-score-item');
+                if (!container) return;
+                const isZeroOrEmpty = (raw === '' || parseInt(raw, 10) === 0);
+                container.classList.toggle('is-empty-score', isZeroOrEmpty);
+            }
+
+            input.addEventListener('keydown', function (e) {
+                if (e.ctrlKey || e.metaKey || e.altKey) return;
+                const allowedControlKeys = [
+                    'Backspace', 'Delete', 'Tab', 'Escape', 'Enter',
+                    'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'
+                ];
+                if (allowedControlKeys.includes(e.key)) return;
+                if (!/^[0-9]$/.test(e.key)) {
+                    e.preventDefault();
+                }
+            });
+
+            input.addEventListener('input', function () {
+                const digitsOnly = input.value.replace(/[^0-9]/g, '');
+                if (digitsOnly === '') {
+                    if (input.value !== '') input.value = '';
+                } else {
+                    let num = parseInt(digitsOnly, 10);
+                    if (num > 10) num = 10;
+                    if (num < 0) num = 0;
+                    const normalized = String(num);
+                    if (input.value !== normalized) {
+                        input.value = normalized;
+                    }
+                }
+                syncScoreState();
+            });
+
+            input.addEventListener('change', syncScoreState);
+            syncScoreState();
+        });
     };
     window.initCrudPageBindings();
 

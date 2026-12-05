@@ -2547,6 +2547,16 @@ textarea.form-control {
     border: 1px solid rgba(148, 163, 184, 0.1);
     border-radius: var(--radius-sm);
     padding: 0.35rem 0.5rem;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.model-score-item.is-empty-score {
+    background: var(--color-danger-bg);
+    border-color: var(--color-danger-border);
+}
+
+.model-score-item.is-empty-score label {
+    color: #fda4af;
 }
 
 .model-score-item label {

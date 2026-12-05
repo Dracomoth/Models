@@ -256,10 +256,18 @@ class ModelsController {
 
         foreach (ModelRepository::SCORE_FIELDS as $field) {
             $raw = trim((string) ($post[$field] ?? ''));
-            if ($raw !== '' && !is_numeric($raw)) {
-                throw new Exception("Score fields must be numeric.");
+            if ($raw !== '') {
+                if (!preg_match('/^\d+$/', $raw)) {
+                    throw new Exception("Score fields must be whole integers between 0 and 10.");
+                }
+                $intVal = (int) $raw;
+                if ($intVal < 0 || $intVal > 10) {
+                    throw new Exception("Score fields must be between 0 and 10.");
+                }
+                $data[$field] = $intVal;
+            } else {
+                $data[$field] = null;
             }
-            $data[$field] = $raw !== '' ? $raw : null;
         }
 
         return $data;

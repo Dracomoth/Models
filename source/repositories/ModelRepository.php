@@ -56,6 +56,7 @@ class ModelRepository {
             'model_type_name' => 'mt.name',
             'style_name'      => 'st.name',
             'favorite'        => 'm.favorite',
+            'samples'         => 'COALESCE(img_stats.`generated_images`, 0)',
         ];
         $requestedSort = (string) ($options['sort'] ?? 'id');
         $sort = array_key_exists($requestedSort, $sortColumns) ? $requestedSort : 'id';
@@ -145,8 +146,17 @@ class ModelRepository {
                                m.`image_guid`,
                                bm.`name` AS `base_model_name`,
                                mt.`name` AS `model_type_name`,
-                               st.`name` AS `style_name`
+                               st.`name` AS `style_name`,
+                               COALESCE(img_stats.`total_images`, 0) AS `total_images_count`,
+                               COALESCE(img_stats.`generated_images`, 0) AS `generated_images_count`
                         {$joins}
+                        LEFT JOIN (
+                            SELECT `model_id`,
+                                   COUNT(*) AS `total_images`,
+                                   SUM(CASE WHEN `has_image` = 1 THEN 1 ELSE 0 END) AS `generated_images`
+                            FROM `images`
+                            GROUP BY `model_id`
+                        ) img_stats ON img_stats.`model_id` = m.`id`
                         {$whereSql}
                         ORDER BY {$orderExpr} {$orderDirSql}
                         LIMIT :limit OFFSET :offset";
