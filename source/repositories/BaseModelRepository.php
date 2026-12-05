@@ -16,7 +16,7 @@ class BaseModelRepository {
      */
     public static function getPaginated(array $options = []): array {
         $search = trim((string) ($options['search'] ?? ''));
-        $allowedSorts = ['id', 'name', 'created', 'updated'];
+        $allowedSorts = ['id', 'name', 'external', 'created', 'updated'];
         $requestedSort = (string) ($options['sort'] ?? 'id');
         $sort = in_array($requestedSort, $allowedSorts, true) ? $requestedSort : 'id';
         $dir = strtolower((string) ($options['dir'] ?? 'asc')) === 'desc' ? 'desc' : 'asc';
@@ -64,7 +64,7 @@ class BaseModelRepository {
             $offset = ($page - 1) * $perPage;
 
             $orderDirSql = strtoupper($dir);
-            $dataSql = "SELECT `id`, `name`, `url`, `created`, `updated`
+            $dataSql = "SELECT `id`, `name`, `url`, `external`, `created`, `updated`
                         FROM `base_models`
                         {$whereSql}
                         ORDER BY `{$sort}` {$orderDirSql}
@@ -105,24 +105,52 @@ class BaseModelRepository {
     }
 
     /**
-     * Retrieve all base models ordered by name ascending (for dropdowns).
+     * Retrieve base models ordered by name ascending (for dropdowns).
+     * By default excludes external base models (external = 0).
      *
+     * @param bool $onlyInternal
      * @return array
      */
-    public static function getAll(): array {
+    public static function getAll(bool $onlyInternal = true): array {
         $pdo = Database::getConnection();
         if (!$pdo) {
             return [];
         }
 
         try {
-            $sql = "SELECT id, name, url, created, updated
+            $where = $onlyInternal ? 'WHERE `external` = 0' : '';
+            $sql = "SELECT id, name, url, external, created, updated
                     FROM `base_models`
+                    {$where}
                     ORDER BY name ASC";
             $stmt = $pdo->query($sql);
             return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
         } catch (Throwable $e) {
             error_log("Failed to fetch base models: " . $e->getMessage());
+            return [];
+        }
+    }
+
+    /**
+     * Retrieve external base models (external = 1) ordered by name ascending.
+     *
+     * @return array
+     */
+    public static function getExternal(): array {
+        $pdo = Database::getConnection();
+        if (!$pdo) {
+            return [];
+        }
+
+        try {
+            $sql = "SELECT id, name, url, external, created, updated
+                    FROM `base_models`
+                    WHERE `external` = 1
+                    ORDER BY name ASC";
+            $stmt = $pdo->query($sql);
+            return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        } catch (Throwable $e) {
+            error_log("Failed to fetch external base models: " . $e->getMessage());
             return [];
         }
     }
@@ -140,7 +168,7 @@ class BaseModelRepository {
         }
 
         try {
-            $sql = "SELECT id, name, url, created, updated
+            $sql = "SELECT id, name, url, external, created, updated
                     FROM `base_models`
                     WHERE id = :id
                     LIMIT 1";
@@ -193,12 +221,13 @@ class BaseModelRepository {
             throw new Exception("Database connection unavailable.");
         }
 
-        $sql = "INSERT INTO `base_models` (`name`, `url`)
-                VALUES (:name, :url)";
+        $sql = "INSERT INTO `base_models` (`name`, `url`, `external`)
+                VALUES (:name, :url, :external)";
         $stmt = $pdo->prepare($sql);
         $stmt->execute([
-            'name' => $data['name'],
-            'url'  => $data['url'],
+            'name'     => $data['name'],
+            'url'      => $data['url'],
+            'external' => !empty($data['external']) ? 1 : 0,
         ]);
 
         return (int) $pdo->lastInsertId();
@@ -220,13 +249,15 @@ class BaseModelRepository {
 
         $sql = "UPDATE `base_models`
                 SET `name` = :name,
-                    `url` = :url
+                    `url` = :url,
+                    `external` = :external
                 WHERE `id` = :id";
         $stmt = $pdo->prepare($sql);
         return $stmt->execute([
-            'id'   => $id,
-            'name' => $data['name'],
-            'url'  => $data['url'],
+            'id'       => $id,
+            'name'     => $data['name'],
+            'url'      => $data['url'],
+            'external' => !empty($data['external']) ? 1 : 0,
         ]);
     }
 

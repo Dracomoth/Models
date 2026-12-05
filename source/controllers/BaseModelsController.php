@@ -43,6 +43,7 @@ class BaseModelsController {
                     case 'create':
                         $name = trim($_POST['name'] ?? '');
                         $url = trim($_POST['url'] ?? '');
+                        $external = isset($_POST['external']) ? 1 : 0;
 
                         if ($name === '' || $url === '') {
                             throw new Exception("Both Name and URL are required.");
@@ -57,8 +58,9 @@ class BaseModelsController {
                         }
 
                         BaseModelRepository::create([
-                            'name' => $name,
-                            'url'  => $url,
+                            'name'     => $name,
+                            'url'      => $url,
+                            'external' => $external,
                         ]);
 
                         $_SESSION['flash_success'] = "Base model '{$name}' created successfully.";
@@ -78,6 +80,7 @@ class BaseModelsController {
 
                         $name = trim($_POST['name'] ?? '');
                         $url = trim($_POST['url'] ?? '');
+                        $external = isset($_POST['external']) ? 1 : 0;
 
                         if ($name === '' || $url === '') {
                             throw new Exception("Both Name and URL are required.");
@@ -92,8 +95,9 @@ class BaseModelsController {
                         }
 
                         BaseModelRepository::update($id, [
-                            'name' => $name,
-                            'url'  => $url,
+                            'name'     => $name,
+                            'url'      => $url,
+                            'external' => $external,
                         ]);
 
                         $_SESSION['flash_success'] = "Base model '{$name}' updated successfully.";

@@ -132,6 +132,16 @@ switch ($path) {
         SamplesController::handle();
         break;
 
+    case '/external-generations':
+        require_once __DIR__ . '/source/controllers/ExternalGenerationsController.php';
+        ExternalGenerationsController::handle();
+        break;
+
+    case '/model-collection':
+        require_once __DIR__ . '/source/controllers/ModelCollectionController.php';
+        ModelCollectionController::handle();
+        break;
+
     case '/profile':
         require_once __DIR__ . '/source/controllers/ProfileController.php';
         ProfileController::handle();
@@ -139,6 +149,7 @@ switch ($path) {
 
     case '/':
         require_once __DIR__ . '/source/services/PermissionService.php';
+        require_once __DIR__ . '/source/repositories/DashboardRepository.php';
         $user = $_SESSION['user'] ?? null;
         $canAccessUsers = $user ? PermissionService::canAccess($user, 'users') : false;
         $canAccessRoles = $user ? PermissionService::canAccess($user, 'roles') : false;
@@ -149,6 +160,9 @@ switch ($path) {
         $canAccessStyles = $user ? PermissionService::canAccess($user, 'styles') : false;
         $canAccessBasePrompts = $user ? PermissionService::canAccess($user, 'base-prompts') : false;
         $canAccessSamples = $user ? PermissionService::canAccess($user, 'samples') : false;
+        $canAccessExternalGenerations = $user ? PermissionService::canAccess($user, 'external-generations') : false;
+        $canAccessModelCollection = $user ? PermissionService::canAccess($user, 'model-collection') : false;
+        $dashboardMetrics = DashboardRepository::getMetrics();
         require __DIR__ . '/source/views/home.php';
         break;
 

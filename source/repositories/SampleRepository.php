@@ -144,6 +144,29 @@ class SampleRepository {
     }
 
     /**
+     * Retrieve all user-generated samples belonging to a given model_id.
+     */
+    public static function getByModelId(int $modelId): array {
+        $pdo = Database::getConnection();
+        if (!$pdo) {
+            return [];
+        }
+
+        try {
+            $sql = "SELECT `id`, `seed`, `steps`, `cfg`, `denoise`, `image_guid`, `has_image`
+                    FROM `samples`
+                    WHERE `model_id` = :model_id
+                    ORDER BY `id` ASC";
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute(['model_id' => $modelId]);
+            return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        } catch (Throwable $e) {
+            error_log("Failed to fetch samples for model ID {$modelId}: " . $e->getMessage());
+            return [];
+        }
+    }
+
+    /**
      * Find a single sample record by ID.
      */
     public static function findById(int $id): ?array {

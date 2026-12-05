@@ -138,6 +138,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (swapForm && formCard) formCard.style.opacity = '0.65';
 
             try {
+                // Capture current grid query params (filters, sort, page, per_page) before POST
+                const prePostParams = new URLSearchParams(window.location.search);
+                prePostParams.delete('action');
+                prePostParams.delete('id');
+                const savedGridQuery = prePostParams.toString();
+
                 const fetchOpts = {
                     method,
                     credentials: 'same-origin',
@@ -155,7 +161,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 const html = await response.text();
-                const doc = new DOMParser().parseFromString(html, 'text/html');
+                let doc = new DOMParser().parseFromString(html, 'text/html');
 
                 // Update alerts above .crud-split-layout
                 const pageContent = document.querySelector('main.page-content');
@@ -168,15 +174,40 @@ document.addEventListener('DOMContentLoaded', () => {
                     });
                 }
 
+                // On successful POST redirect, re-fetch grid using preserved filters/sort/page
+                let finalUrl = response.url || url;
+                let gridDoc = doc;
+                if (method === 'POST' && response.redirected && savedGridQuery !== '') {
+                    const redirUrl = new URL(response.url, window.location.origin);
+                    const mergedParams = new URLSearchParams(savedGridQuery);
+                    if (redirUrl.searchParams.has('action')) {
+                        mergedParams.set('action', redirUrl.searchParams.get('action'));
+                    }
+                    if (redirUrl.searchParams.has('id')) {
+                        mergedParams.set('id', redirUrl.searchParams.get('id'));
+                    }
+                    finalUrl = redirUrl.pathname + '?' + mergedParams.toString();
+
+                    if (swapGrid) {
+                        const gridRes = await fetch(finalUrl, {
+                            credentials: 'same-origin',
+                            signal: activeController.signal,
+                            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                        });
+                        const gridHtml = await gridRes.text();
+                        gridDoc = new DOMParser().parseFromString(gridHtml, 'text/html');
+                    }
+                }
+
                 if (swapGrid) {
                     const curTableWrap = document.querySelector('.grid-card .table-responsive');
-                    const newTableWrap = doc.querySelector('.grid-card .table-responsive');
+                    const newTableWrap = gridDoc.querySelector('.grid-card .table-responsive');
                     if (curTableWrap && newTableWrap) {
                         curTableWrap.replaceWith(document.importNode(newTableWrap, true));
                     }
 
                     const curPagBar = document.querySelector('.grid-card .crud-pagination-bar');
-                    const newPagBar = doc.querySelector('.grid-card .crud-pagination-bar');
+                    const newPagBar = gridDoc.querySelector('.grid-card .crud-pagination-bar');
                     if (curPagBar && newPagBar) {
                         curPagBar.replaceWith(document.importNode(newPagBar, true));
                     }
@@ -193,9 +224,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 }
 
-                const targetUrl = response.url || url;
-                if (targetUrl && window.history && window.history.replaceState) {
-                    window.history.replaceState(null, '', targetUrl);
+                if (finalUrl && window.history && window.history.replaceState) {
+                    window.history.replaceState(null, '', finalUrl);
                 }
             } catch (err) {
                 if (err.name !== 'AbortError') {
